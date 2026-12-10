@@ -21,15 +21,17 @@ This roadmap is provisional and will change as the project is tested.
 - [x] Add a small lexical alias/synonym map for common terms and abbreviations
 - [ ] Explore semantic or hybrid retrieval only if it solves a measured problem
 
-## Phase 3 — Assistant integration
+## Phase 3 — Assistant and inference integration
 
 - [x] Define a portable retrieval interface
 - [x] Build a context builder that selects a bounded set of relevant entries
 - [ ] Add a response planner for unsupported, ambiguous, and conflicting-evidence questions
-- [ ] Connect retrieval to a configured model inference backend
+- [ ] Integrate Dictionary retrieval with the private Trelisq inference service
+- [ ] Verify Swift and Raven routing against deployed checkpoints
 - [ ] Return entry IDs or source URLs with grounded answers
 - [ ] Keep external browsing separate from Dictionary facts
 - [ ] Track source freshness and uncertainty
+- [ ] Add end-to-end tests through the public API relay
 
 ## Phase 4 — Quality, safety, and resource budgets
 
