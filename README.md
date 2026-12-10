@@ -2,33 +2,49 @@
 
 yoo, welcome to Trelisq.
 
-Trelisq is an AI assistant project i'm building. the goal is to give it its own language model, a knowledge base it can search through, and eventually an API that people can actually use.
+Trelisq is an AI assistant project built around its own model family, its own knowledge collection, and a service that people can use through the web or API.
 
-> **where we're at:** the current model checkpoint has been tested with the local inference setup. this repo has the knowledge collection, search and context building scripts, schemas, and docs. the model files aren't here, and there isn't a public 24/7 endpoint yet.
+The project has two model tracks:
+
+- **Trelisq Swift** — the everyday conversational model.
+- **Trelisq Raven** — the more capable model for programming and other demanding tasks.
+
+The model weights are kept out of this public repository. This repository contains the knowledge system, retrieval tools, schemas, tests, and developer documentation.
+
+## use Trelisq
+
+- **Website:** https://trelisq.wisp.uno
+- **API base URL:** https://trelisq.wisp.uno
+- **Chat endpoint:** `POST /v1/chat/completions`
+- **API guide:** [Connect to Trelisq](docs/connecting-to-trelisq.md)
+
+The public website handles the user-facing experience, accounts, API keys, and account quotas. Requests are relayed to Trelisq's private inference service. The public API exposes Trelisq model IDs; model weights and private inference infrastructure are not published here.
+
+A model ID being listed does not guarantee that its inference service is currently available. Availability depends on the live deployment.
 
 ## what's in here?
 
-- **Trelisq Swift**: the everyday conversational model. its current checkpoint has been tested locally, but the weights aren't in this repo.
-- **Trelisq Raven**: the more capable model for programming and other demanding tasks. it's in development.
-- **Trelisq's Dictionary**: notes and references about AI, models, training, retrieval, tools, safety, and other related topics.
-- **search and context tools**: scripts that find useful entries and prepare relevant information for the model.
-- **developer docs**: notes about the API prototype and what still needs to happen.
+- **Trelisq Swift:** the everyday model track.
+- **Trelisq Raven:** the advanced model track for coding and demanding tasks.
+- **Trelisq's Dictionary:** notes and references about AI, model development, training, retrieval, tools, safety, and related topics.
+- **search and context tools:** scripts that find useful entries and prepare relevant information for inference.
+- **developer docs:** API usage, architecture, and project roadmap.
 
 ## repo map
 
 - `knowledge/` contains the Dictionary and its index
-- `scripts/` contains validation, search, and context building scripts
+- `scripts/` contains validation, search, and context-building tools
 - `schemas/` contains the format used for Dictionary entries
-- `docs/` contains the roadmap and API notes
+- `docs/` contains architecture, API usage, and roadmap documentation
 - `.github/workflows/` contains automated checks
 
 ## the Dictionary
 
 there are **82 indexed topics** in the Dictionary right now. each topic has its own Markdown file with an ID, summary, tags, related topics, sources, and a review status.
 
-it's a growing collection of references, not some all knowing encyclopedia. new entries start as `draft` until their sources and important claims have been checked.
+it's a growing collection of references, not an all-knowing encyclopedia. new entries start as `draft` until their sources and important claims have been checked.
 
-also, adding something to the Dictionary does not magically train the model. it just gives the retrieval tools something useful to find and pass to it.
+adding something to the Dictionary does not train a model. it gives the retrieval system information it can find and pass to the inference service as reference material.
 
 ## try the tools
 
@@ -41,7 +57,7 @@ python scripts/search_knowledge.py --query "quantization memory" --limit 5
 python scripts/search_knowledge.py --query "privacy" --tag security
 ```
 
-### preparing context for the model
+### preparing context for inference
 
 the context builder looks for relevant Dictionary entries, keeps their IDs and source links, flags draft material, and stays within a character limit.
 
@@ -50,20 +66,17 @@ python scripts/context_builder.py --query "How does retrieval-augmented generati
 python -m unittest discover -s scripts -p "test_*.py" -v
 ```
 
-these scripts prepare information for a model. they don't generate a chat response by themselves, so an inference runtime is still needed.
+these scripts prepare reference context. they do not generate chat responses by themselves; a Trelisq inference service handles generation.
 
-## model and hosting situation
+## model and deployment notes
 
-the current Trelisq Swift checkpoint has been tested locally. i'm not publishing the underlying model details here.
+- Swift and Raven are Trelisq's model tracks and public API model IDs.
+- Model weights are not stored in this repository.
+- The public API relay and website are hosted at [trelisq.wisp.uno](https://trelisq.wisp.uno).
+- Private inference services are separate from the public website and relay.
+- Live model availability can change with deployment status; check the API's model listing and service status before relying on a model.
 
-a few things worth knowing:
-
-- the model checkpoint isn't stored in this repository.
-- the Dictionary and retrieval scripts support Trelisq, but they aren't the model itself.
-- the API guide describes the interface we're working towards. there isn't a public Trelisq API running yet.
-- `trelisq-swift` and `trelisq-raven` are example API model IDs. they don't mean two separate hosted models are available.
-
-the [roadmap](docs/ROADMAP.md) has the planned work. the [API guide](docs/connecting-to-trelisq.md) explains the current prototype interface.
+See the [architecture](docs/architecture.md), [API guide](docs/connecting-to-trelisq.md), and [roadmap](docs/ROADMAP.md) for more.
 
 ## a few things i care about
 
@@ -71,15 +84,11 @@ the [roadmap](docs/ROADMAP.md) has the planned work. the [API guide](docs/connec
 - **don't make stuff up.** confirmed facts, guesses, and examples should be kept separate.
 - **keep it manageable.** small changes that can be tested are better than huge mystery updates.
 - **be realistic about compute.** Trelisq needs to work with the resources we can actually get.
-- **be honest about progress.** if something is experimental or not online yet, just say that.
+- **be honest about progress.** if something is experimental or not online yet, just say so.
 
 ## what's next?
 
-there's still a lot to do. i'm working on the model and inference setup, improving the knowledge tools, and planning how to use the infrastructure credits provided by ASCS Cloud. a public model-backed endpoint is still a work in progress.
-
-that's the goal. we're not there yet, but i'm still working on it.
-
-if you're interested, feel free to look around the repo, open an issue, or share some feedback. help is welcome.
+the work ahead includes connecting retrieval to the private inference service, improving model quality, evaluating responses, and making the service reliable under real usage.
 
 ## contributing
 
