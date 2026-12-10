@@ -1,39 +1,42 @@
 # connect to Trelisq
 
-so you want to use Trelisq in your own project? this is the guide.
+this guide explains how to call the public Trelisq API from your own project.
 
-the Trelisq API is ready at:
+- **Website and API base URL:** https://trelisq.wisp.uno
+- **Chat endpoint:** `POST /v1/chat/completions`
+- **Authentication:** Trelisq API key in the Bearer authorization header
 
-**https://herald.wisp.uno**
+Create or manage your API key through the Trelisq website. Do not put private service credentials in a client app or public repository.
 
-The existing hostname is unchanged for now. Renaming the project and model IDs does not automatically migrate DNS or hosting.
+## 1. model IDs
 
-the API interface and routes are ready to be used. the AI model itself hasn't been implemented into the API yet, so chat requests won't generate actual Trelisq responses for now. that part is still being worked on.
+The public API uses these Trelisq model IDs:
 
-## 1. what you'll need
+| Model ID | Intended use |
+|---|---|
+| `trelisq-swift` | Everyday conversation |
+| `trelisq-raven` | Programming and more demanding tasks |
 
-- the Trelisq API URL: `https://herald.wisp.uno`
-- a Trelisq API key, if authentication is enabled for your access
-- Python 3.10+ or a recent Node.js release, depending on the example you choose
+The IDs identify Trelisq model offerings. A model may be listed even when its inference service is temporarily unavailable; check the response from the live API rather than assuming availability.
 
-don't put private server credentials or upstream provider keys in your project. keep your own API key private too.
+Model weights and private inference infrastructure are not part of this public repository.
 
-## 2. set the API URL
+## 2. set your API details
 
-you can use the public URL directly:
+Keep your API key in an environment variable or a server-side secret manager.
 
 ~~~sh
-export TRELISQ_API_BASE_URL="https://herald.wisp.uno"
+export TRELISQ_API_BASE_URL="https://trelisq.wisp.uno"
 export TRELISQ_API_KEY="YOUR_TRELISQ_API_KEY"
 ~~~
 
-don't add a trailing slash to the base URL. keep your API key in an environment variable and never commit a real key to GitHub.
+Do not commit a real API key. Do not place a private API key in browser JavaScript, a mobile app bundle, or any other client-side code.
 
 ## 3. Python example
 
-this uses Python's standard library, so no extra packages are needed.
+This example uses Python's standard library.
 
-save as `trelisq_example.py`:
+Save as `trelisq_example.py`:
 
 ~~~python
 import json
@@ -41,7 +44,7 @@ import os
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-BASE_URL = os.environ.get("TRELISQ_API_BASE_URL", "https://herald.wisp.uno").rstrip("/")
+BASE_URL = os.environ.get("TRELISQ_API_BASE_URL", "https://trelisq.wisp.uno").rstrip("/")
 API_KEY = os.environ["TRELISQ_API_KEY"]
 
 
@@ -80,22 +83,20 @@ if __name__ == "__main__":
     print(ask_trelisq("Hello, Trelisq!"))
 ~~~
 
-run it with:
+Run it with:
 
 ~~~sh
 python trelisq_example.py
 ~~~
 
-**heads up:** the API is ready, but the AI model hasn't been connected yet. this example shows how your project will send a request once model integration is finished. it isn't expected to return an AI generated answer yet.
-
 ## 4. JavaScript / Node.js example
 
-this uses the built in `fetch` API available in modern Node.js.
+This uses the built-in `fetch` API available in modern Node.js. Run it in a trusted server-side environment.
 
-save as `trelisq-example.mjs`:
+Save as `trelisq-example.mjs`:
 
 ~~~javascript
-const baseUrl = (process.env.TRELISQ_API_BASE_URL || "https://herald.wisp.uno").replace(/\\/$/, "");
+const baseUrl = (process.env.TRELISQ_API_BASE_URL || "https://trelisq.wisp.uno").replace(/\\/$/, "");
 const apiKey = process.env.TRELISQ_API_KEY;
 
 if (!apiKey) {
@@ -131,18 +132,16 @@ async function askTrelisq(message, model = "trelisq-swift") {
 console.log(await askTrelisq("Hello from Node.js!"));
 ~~~
 
-run it with:
+Run it with:
 
 ~~~sh
 node trelisq-example.mjs
 ~~~
 
-the example is ready for when the model is connected. until then, chat requests won't produce a generated response.
-
 ## 5. quick test with curl
 
 ~~~sh
-curl "https://herald.wisp.uno/v1/chat/completions" \
+curl "https://trelisq.wisp.uno/v1/chat/completions" \
   -H "Authorization: Bearer $TRELISQ_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -152,33 +151,32 @@ curl "https://herald.wisp.uno/v1/chat/completions" \
   }'
 ~~~
 
-the API uses an OpenAI compatible chat request format. actual chat responses depend on the AI model being connected.
+The request uses a chat-completions message format. The public relay authenticates the API key and applies account-level access and quota rules before forwarding an allowed request to private inference.
 
 ## 6. available endpoints
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | /health | Check the API service |
-| GET | /v1/models | List model aliases exposed by the API |
-| POST | /v1/chat/completions | Send a chat request |
+| GET | `/health` | Check the public API service |
+| GET | `/v1/models` | List model IDs exposed by the API |
+| POST | `/v1/chat/completions` | Send a chat request |
 
-the routes are part of the API interface. model backed chat generation is not available until the AI model is implemented and connected.
+The live service response is authoritative for current availability and supported request options.
 
-## 7. common errors
+## 7. errors and availability
 
-- **401: authentication error.** check that your API key is correct and sent as `Authorization: Bearer YOUR_KEY`.
-- **503: model not configured.** the API is reachable, but the AI model hasn't been connected yet.
-- **502: upstream error.** the API couldn't get a valid response from its configured backend.
-- **404 or connection failure.** check the URL and whether the service is reachable.
+The API may return an error when authentication fails, a model is unavailable, a request is invalid, or an upstream inference service cannot complete the request. Check the HTTP status and returned error message.
+
+A successful health check only confirms that the public API service is reachable; it does not guarantee that every model is ready to generate.
 
 ## security tips
 
-- never publish your API key in source code, screenshots, public issues, or a public GitHub repository.
+- never publish your API key in source code, screenshots, public issues, or a public repository.
 - store keys in environment variables or your platform's secret manager.
-- if your project is a public website or a client side app, don't put a private key in browser or mobile code. put API calls behind your own server.
-- don't share private test keys publicly.
-- the initial API version does not support streaming responses.
+- never put a private key in browser or mobile client code; route requests through your own server.
+- do not share private service credentials.
+- use only the API options documented by the live Trelisq service.
 
 ## about trelisq-link
 
-these examples call the HTTP API directly, so developers can start integrating without waiting for a client library. a dedicated `trelisq-link` SDK could wrap the same API later with a simpler interface, retries, and clearer errors.
+These examples call the HTTP API directly, so developers can integrate without a client library. A dedicated `trelisq-link` SDK could wrap the same interface later with retries and clearer errors.
