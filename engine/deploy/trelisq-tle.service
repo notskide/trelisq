@@ -1,0 +1,24 @@
+[Unit]
+Description=Trelisq Inference Engine
+After=network.target
+
+[Service]
+Type=simple
+User=trelisq
+Group=trelisq
+WorkingDirectory=/home/trelisq/trelisq-engine
+EnvironmentFile=/etc/trelisq/tle.env
+Environment=TLE_ROOT=/home/trelisq/trelisq-engine
+ExecStart=/home/trelisq/trelisq-engine/.venv/bin/uvicorn tle.app:app --host 127.0.0.1 --port 8100 --workers 1
+Restart=on-failure
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/home/trelisq/trelisq-engine/logs
+
+[Install]
+WantedBy=multi-user.target
